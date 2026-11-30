@@ -75,8 +75,10 @@ platform :android do
 
     # Optional parameters with defaults
     flavor = options[:flavor] || project_name
-    track = options[:track] || 'internal'
-    release_status = options[:release_status] || 'draft'
+    track = options[:track] || ENV['ISSIE_TRACK'] || 'internal'
+    release_status = options[:release_status] || ENV['ISSIE_RELEASE_STATUS'] || 'draft'
+    # Optional: set the versionName (e.g. to match the iOS version); committed with the versionCode bump
+    new_version_name = options[:version_name] || ENV['ISSIE_VERSION_NAME']
 
     UI.header("Deploying #{project_name} (#{package_name})")
     UI.message("Project root: #{project_root}")
@@ -91,7 +93,8 @@ platform :android do
     # Read and increment version
     increment_version(
       project_root: project_root,
-      project_name: project_name
+      project_name: project_name,
+      version_name: new_version_name
     )
 
     # Get version info for build
@@ -195,13 +198,14 @@ platform :android do
     # Read current versions
     versions = read_properties_file(version_file)
     version_code = versions["#{project_name}.versionCode"].to_i + 1
-    version_name = versions["#{project_name}.versionName"]
+    version_name = options[:version_name] || versions["#{project_name}.versionName"]
 
     # Write incremented version
     versions["#{project_name}.versionCode"] = version_code.to_s
+    versions["#{project_name}.versionName"] = version_name
     write_properties_file(version_file, versions)
 
-    UI.success("Incremented #{project_name} to versionCode #{version_code}")
+    UI.success("Incremented #{project_name} to #{version_name} (#{version_code})")
   end
 
   # Helper: Commit version bump
