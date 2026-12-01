@@ -88,6 +88,7 @@ describe('identifyPackage (legacy layouts, no manifest)', () => {
         ['IssieDice die without reader', { 'r4nd.json': '', 'face_0.json': '' }, false, { app: 'issiedice', kind: 'dice' }],
         ['IssieDice profile', { 'r4nd.json': '{"type":"profile","dice":[]}' }, true, { app: 'issiedice', kind: 'profile' }],
         ['IssieDice profile bundle', { 'profile__x.dice': '', 'cube.dice': '' }, false, { app: 'issiedice', kind: 'profile' }],
+        ['IssieSign share list', { 'fileList.json': '{"categories":[]}' }, false, { app: 'issiesign', kind: 'list' }],
     ])('%s', async (_label, entries, withReader, expected) => {
         const id = await identifyPackage(fsWith(entries), ZIP, withReader ? reader(entries) : undefined);
         expect(id).toMatchObject({ source: 'legacy', ...expected });

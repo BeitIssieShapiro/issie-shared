@@ -22,7 +22,8 @@ export type IssieAppId =
     | 'issieboard'
     | 'issievoice'
     | 'issiecalc'
-    | 'issiedice';
+    | 'issiedice'
+    | 'issiesign';
 
 export interface IssieAppInfo {
     id: IssieAppId;
@@ -40,6 +41,7 @@ export const ISSIE_APPS: Record<IssieAppId, IssieAppInfo> = {
     issievoice: { id: 'issievoice', name: 'IssieVoice', iosBundleId: 'org.issieshapiro.IssieVoice', androidPackage: 'org.issieshapiro.issievoice', appStoreId: '6759102492' },
     issiecalc: { id: 'issiecalc', name: 'IssieCalc', iosBundleId: 'com.issieshapiro.IssieCalc', androidPackage: 'org.issieshapiro.issiecalc', appStoreId: '1424402084' },
     issiedice: { id: 'issiedice', name: 'IssieDice', iosBundleId: 'com.issieshapiro.IssieDice', androidPackage: 'com.issiedice', appStoreId: '1349312738' },
+    issiesign: { id: 'issiesign', name: 'IssieSign', iosBundleId: 'com.issieshapiro.signlang', androidPackage: 'org.issieshapiro.signlang2', appStoreId: '1423489221' },
 };
 
 export function storeUrl(app: IssieAppId): string {
@@ -282,6 +284,9 @@ export async function identifyPackage(
 
     const names = (await listPackageEntries(fs, zipPath))
         .filter(n => !n.includes('/') && !n.startsWith('.')); // top level only, skip __MACOSX/.DS_Store
+
+    // IssieSign share list: exactly one entry, fileList.json (Drive file ids of the shared folders / words)
+    if (names.length === 1 && names[0] === 'fileList.json') return fromApp('issiesign', 'list');
 
     if (names.includes('export.metadata')) return fromApp('issiealbum', 'album');
 

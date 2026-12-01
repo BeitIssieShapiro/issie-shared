@@ -42,6 +42,7 @@ Packages without a manifest (everything exported so far) are identified by their
 | `metadata__*.json` with `app` | IssieBoard / IssieVoice / IssieCalc |
 | `metadata__*.json` with `buttons` | IssieSays |
 | `*.json` with `type: "dice"`, or `"profile"` with `dice` | IssieDice |
+| exactly one entry, `fileList.json` | IssieSign share list |
 
 Telling some of these apart needs the file content; pass `readEntry` (reads a top-level file of the unzipped package) for that.
 Without it, a shared layout returns several candidates, and the check lets it through when the current app is one of them.
@@ -79,5 +80,4 @@ Calling `checkPackage` before importing fixes 1–3 for files that can be identi
 
 ## Not covered
 
-- **IssieSign** shares a base64 data-URL zip read with JSZip, a separate flow. JSZip can read and write the comment (`zip.comment`, `generateAsync({ comment })`), so it can join later.
 - **Direct hand-off between apps** (no share sheet): Android can send the file straight to the app's package with an intent. On iOS that needs an App Group shared by all the apps plus a URL scheme in each; none of the apps define one today.
